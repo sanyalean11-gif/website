@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XBT Production</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0b0d0b;
+  --card:#111311;
+  --accent:#99e810;
+  --text:#fff;
+  --muted:#8b918b;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
+body{background:var(--bg);color:var(--text)}
+
+.container{max-width:1200px;margin:auto;padding:20px}
+.center{text-align:center}
+
+h1{font-size:72px;font-weight:900}
+h2{font-size:42px;font-weight:900;margin-bottom:20px}
+
+.btn{padding:14px 28px;border-radius:14px;font-weight:700;text-decoration:none;display:inline-block}
+.btn-accent{background:var(--accent);color:#000}
+.btn-outline{border:1px solid #333;color:#fff}
+
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;height:90vh;text-align:center}
+.hero-buttons{margin-top:30px;display:flex;gap:16px}
+
+.section{padding:80px 0}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.card{background:var(--card);padding:20px;border-radius:20px;cursor:pointer}
+.card img{width:100%;border-radius:14px;margin-bottom:12px}
+
+.bloggers{display:flex;flex-wrap:wrap;gap:20px;justify-content:center}
+.blogger{background:var(--card);padding:20px;border-radius:16px}
+
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:none;align-items:center;justify-content:center}
+.modal-content{background:#111;padding:30px;border-radius:20px;max-width:600px;width:90%}
+
+.admin{display:none}
+input,select,textarea{width:100%;margin-bottom:10px;padding:10px;border-radius:10px;border:none;background:#1a1d1a;color:#fff}
+
+@media(max-width:768px){h1{font-size:42px}}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+const app=document.getElementById('app')
+
+// STORAGE
+let projects=JSON.parse(localStorage.getItem('projects')||'[]')
+
+function save(){localStorage.setItem('projects',JSON.stringify(projects))}
+
+// ROUTER
+const path=location.pathname
+
+if(path==='/projects') renderProjects()
+else if(path==='/admin') renderAdmin()
+else renderHome()
+
+// HOME
+function renderHome(){
+app.innerHTML=`
+<div class="hero">
+<h1>XBT Production</h1>
+<div class="hero-buttons">
+<a href="/projects" class="btn btn-accent">Смотреть проекты</a>
+<a href="#contacts" class="btn btn-outline">Связаться</a>
+</div>
+</div>
+
+<div class="container section center">
+<h2>Мы работаем с топ блогерами</h2>
+<div class="bloggers">
+<div class="blogger">EdisonPts — 17M</div>
+<div class="blogger">ЕвгенБро — 12M</div>
+<div class="blogger">DakPlay — 8M</div>
+</div>
+</div>
+`}
+
+// PROJECTS PAGE
+function renderProjects(){
+let main=projects.filter(p=>p.type==='main')
+let other=projects.filter(p=>p.type==='other')
+
+app.innerHTML=`
+<div class="container section">
+<h2>Основные проекты</h2>
+<div class="cards">${main.map(card).join('')}</div>
+
+<h2 style="margin-top:60px">Другие проекты</h2>
+<div class="cards">${other.map(card).join('')}</div>
+</div>
+
+<div id="modal" class="modal"></div>
+`
+}
+
+function card(p,i){
+return `<div class="card" onclick="openModal(${i})">
+<img src="${p.img}">
+<h3>${p.name}</h3>
+<p>${p.views} • ${p.year}</p>
+</div>`}
+
+function openModal(i){
+let p=projects[i]
+let modal=document.getElementById('modal')
+modal.style.display='flex'
+modal.innerHTML=`
+<div class="modal-content">
+<img src="${p.img}" style="width:100%;border-radius:10px">
+<h2>${p.name}</h2>
+<a href="${p.link}" class="btn btn-accent">Открыть плейлист</a>
+<p>${p.views} • ${p.year}</p>
+<p>${p.desc}</p>
+<button onclick="closeModal()">Закрыть</button>
+</div>`
+}
+
+function closeModal(){document.getElementById('modal').style.display='none'}
+
+// ADMIN
+function renderAdmin(){
+let auth=prompt('login:password')
+if(auth!=='admin:1234'){app.innerHTML='Access denied';return}
+
+app.innerHTML=`
+<div class="container admin" style="display:block">
+<h2>Админка</h2>
+<input id="name" placeholder="Название">
+<input id="img" placeholder="Ссылка на превью">
+<input id="views" placeholder="Просмотры">
+<input id="year" placeholder="Год">
+<input id="link" placeholder="Плейлист">
+<textarea id="desc" placeholder="Описание"></textarea>
+<select id="type"><option value="main">Основной</option><option value="other">Другой</option></select>
+<button onclick="addProject()" class="btn btn-accent">Добавить</button>
+
+<h2>Список</h2>
+${projects.map((p,i)=>`<div>${p.name} <button onclick="del(${i})">X</button></div>`).join('')}
+</div>`
+}
+
+function addProject(){
+let p={
+name:name.value,
+img:img.value,
+views:views.value,
+year:year.value,
+link:link.value,
+desc:desc.value,
+type:type.value
+}
+projects.push(p)
+save()
+location.reload()
+}
+
+function del(i){projects.splice(i,1);save();location.reload()}
+</script>
+
+</body>
+</html>
